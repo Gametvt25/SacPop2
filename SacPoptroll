@@ -1,0 +1,159 @@
+-- CONTROL PLAYER - GUI DESLIZABLE (CON UNCONTROL)
+-- LocalScript | Español | Nivel intermedio
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+-- ================= GUI =================
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ControlPlayerGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+-- BOTÓN ABRIR
+local toggleBtn = Instance.new("TextButton", gui)
+toggleBtn.Size = UDim2.new(0,28,0,28)
+toggleBtn.Position = UDim2.new(0,10,0.5,0)
+toggleBtn.Text = "≡"
+toggleBtn.Font = Enum.Font.SourceSansBold
+toggleBtn.TextSize = 18
+toggleBtn.BackgroundColor3 = Color3.fromRGB(200,0,0)
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+
+-- CONTENEDOR CYAN
+local outer = Instance.new("Frame", gui)
+outer.Size = UDim2.new(0,360,0,260)
+outer.Position = UDim2.new(-0.45,0,0.3,0)
+outer.BackgroundColor3 = Color3.fromRGB(0,255,255)
+outer.Active = true
+outer.Draggable = true
+
+-- ROJO
+local red = Instance.new("Frame", outer)
+red.Size = UDim2.new(1,-10,1,-10)
+red.Position = UDim2.new(0,5,0,5)
+red.BackgroundColor3 = Color3.fromRGB(255,0,0)
+
+-- VERDE
+local frame = Instance.new("Frame", red)
+frame.Size = UDim2.new(1,-10,1,-10)
+frame.Position = UDim2.new(0,5,0,5)
+frame.BackgroundColor3 = Color3.fromRGB(0,255,0)
+
+-- CERRAR
+local closeBtn = Instance.new("TextButton", frame)
+closeBtn.Size = UDim2.new(0,24,0,24)
+closeBtn.Position = UDim2.new(0,6,0,6)
+closeBtn.Text = "X"
+closeBtn.Font = Enum.Font.SourceSansBold
+closeBtn.TextSize = 16
+closeBtn.BackgroundColor3 = Color3.fromRGB(200,0,0)
+closeBtn.TextColor3 = Color3.new(1,1,1)
+
+-- TÍTULO
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,50)
+title.BackgroundTransparency = 1
+title.Text = "Control player\nTroll"
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 24
+title.TextColor3 = Color3.fromRGB(255,255,0)
+
+-- USER BOX
+local userBox = Instance.new("TextBox", frame)
+userBox.Position = UDim2.new(0.1,0,0.35,0)
+userBox.Size = UDim2.new(0.8,0,0,32)
+userBox.PlaceholderText = "Introduce el user"
+userBox.Font = Enum.Font.SourceSans
+userBox.TextSize = 16
+
+-- BOTÓN OKK
+local okBtn = Instance.new("TextButton", frame)
+okBtn.Position = UDim2.new(0.18,0,0.55,0)
+okBtn.Size = UDim2.new(0.28,0,0,36)
+okBtn.Text = "OKK"
+okBtn.Font = Enum.Font.SourceSansBold
+okBtn.TextSize = 20
+okBtn.BackgroundColor3 = Color3.fromRGB(255,0,255)
+okBtn.TextColor3 = Color3.fromRGB(0,0,255)
+
+-- BOTÓN UNCONTROL (NUEVO)
+local uncontrolBtn = Instance.new("TextButton", frame)
+uncontrolBtn.Position = UDim2.new(0.54,0,0.55,0)
+uncontrolBtn.Size = UDim2.new(0.28,0,0,36)
+uncontrolBtn.Text = "UNCONTROL"
+uncontrolBtn.Font = Enum.Font.SourceSansBold
+uncontrolBtn.TextSize = 14
+uncontrolBtn.BackgroundColor3 = Color3.fromRGB(140,0,140) -- morado
+uncontrolBtn.TextColor3 = Color3.fromRGB(120,70,30) -- marrón
+
+-- INFO
+local info = Instance.new("TextLabel", frame)
+info.Position = UDim2.new(0.05,0,0.75,0)
+info.Size = UDim2.new(0.9,0,0,40)
+info.BackgroundTransparency = 1
+info.TextWrapped = true
+info.Font = Enum.Font.SourceSans
+info.TextSize = 14
+info.TextColor3 = Color3.fromRGB(0,0,0)
+
+-- ============== LÓGICA ==============
+
+local abierto = false
+local currentHighlight = nil
+
+local function toggleMenu(state)
+	local goal = state and UDim2.new(0.05,0,0.3,0) or UDim2.new(-0.45,0,0.3,0)
+	TweenService:Create(outer,TweenInfo.new(0.4,Enum.EasingStyle.Quart),{Position = goal}):Play()
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+	toggleMenu(true)
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	toggleMenu(false)
+end)
+
+-- CONTROL VISUAL
+okBtn.MouseButton1Click:Connect(function()
+	local target = Players:FindFirstChild(userBox.Text)
+	if not target or not target.Character then
+		info.Text = "❌ Jugador no encontrado"
+		return
+	end
+
+	if currentHighlight then currentHighlight:Destroy() end
+
+	local h = Instance.new("Highlight")
+	h.FillColor = Color3.fromRGB(255,0,0)
+	h.OutlineColor = Color3.fromRGB(0,0,0)
+	h.Parent = target.Character
+	currentHighlight = h
+
+	local hum = target.Character:FindFirstChild("Humanoid")
+	if hum then
+		camera.CameraSubject = hum
+	end
+
+	info.Text = "✔ Control visual activado"
+end)
+
+-- UNCONTROL
+uncontrolBtn.MouseButton1Click:Connect(function()
+	if currentHighlight then
+		currentHighlight:Destroy()
+		currentHighlight = nil
+	end
+
+	local myHum = player.Character and player.Character:FindFirstChild("Humanoid")
+	if myHum then
+		camera.CameraSubject = myHum
+	end
+
+	info.Text = "✔ Control desactivado"
+end)
